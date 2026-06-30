@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empire Homes — Landing Page Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#003349;
+  --orange:#FF5C39;
+  --frost:#C6DCDA;
+  --burgundy:#6F2C3F;
+  --yellow:#D9C756;
+  --white:#F7F7EE;
+  --pure:#ffffff;
+  --text-mid:#4A6070;
+  --text-light:#7A9AAA;
+  --border:#DDE8E7;
+  --radius:4px;
+}
+body{font-family:'Josefin Sans',Arial,sans-serif;background:var(--white);color:var(--blue);min-height:100vh}
+
+/* HEADER */
+.app-header{background:var(--blue);padding:14px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+.logo-e{width:32px;height:32px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-family:'Josefin Sans',Arial,sans-serif;font-weight:700;font-size:16px;color:var(--white);letter-spacing:.02em;clip-path:polygon(0 0,85% 0,100% 50%,85% 100%,0 100%)}
+.app-header h1{font-family:'Josefin Sans',Arial,sans-serif;font-weight:600;font-size:15px;color:var(--white);letter-spacing:.08em;text-transform:uppercase}
+.app-header .pill{color:var(--frost);font-size:10px;font-weight:400;margin-left:auto;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(198,220,218,.3);padding:4px 10px;border-radius:2px}
+
+/* PROMPT PANEL */
+.prompt-panel{padding:22px 28px;background:var(--pure);border-bottom:1px solid var(--border)}
+.prompt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.field-group{display:flex;flex-direction:column;gap:5px}
+.field-full{grid-column:1/-1;display:flex;flex-direction:column;gap:5px}
+label{font-size:9px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.12em}
+input,textarea{font-family:'Josefin Sans',Arial,sans-serif;font-size:13px;color:var(--blue);background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;outline:none;transition:border-color .15s;width:100%}
+input:focus,textarea:focus{border-color:var(--orange)}
+textarea{resize:none;height:62px}
+
+/* BUTTONS */
+.generate-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.btn-generate{background:var(--blue);color:var(--white);font-family:'Josefin Sans',Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:11px 24px;border:none;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .15s}
+.btn-generate:hover{background:#004a66}
+.btn-generate:disabled{opacity:.45;cursor:not-allowed}
+#statusMsg{font-size:12px;color:var(--text-light)}
+#statusMsg.err{color:#c0392b}
+
+/* VARIANTS */
+.variants-area{padding:20px 28px}
+.variants-label{font-size:9px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.12em;margin-bottom:14px}
+.variants-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+.variant-card{background:var(--pure);border:2px solid var(--border);border-radius:6px;overflow:hidden;transition:border-color .2s}
+.variant-card.selected{border-color:var(--orange)}
+.card-header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.variant-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:3px 9px;border-radius:2px}
+.tag-a{background:var(--blue);color:var(--white)}
+.tag-b{background:var(--orange);color:var(--white)}
+.tag-c{background:var(--burgundy);color:var(--white)}
+.variant-style{font-size:11px;color:var(--text-light);font-weight:400;letter-spacing:.02em}
+
+.preview-box{height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text-light);font-size:12px;background:var(--white)}
+iframe.preview{width:100%;height:320px;border:none;display:block;pointer-events:none}
+
+.card-footer{padding:10px 14px;display:flex;gap:8px;border-top:1px solid var(--border)}
+.btn-sel{flex:1;font-family:'Josefin Sans',Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:var(--radius);cursor:pointer;transition:all .15s;border:1px solid var(--border);background:transparent;color:var(--text-mid)}
+.btn-sel:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sel.chosen{background:var(--orange);border-color:var(--orange);color:var(--white)}
+.btn-cp{background:transparent;border:1px solid var(--border);color:var(--text-light);font-family:'Josefin Sans',Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border-radius:var(--radius);cursor:pointer;transition:all .15s}
+.btn-cp:hover{border-color:var(--blue);color:var(--blue)}
+.card-footer.disabled{opacity:.3;pointer-events:none}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:60px 24px;color:var(--text-light)}
+.empty-icon{width:48px;height:48px;background:var(--frost);border-radius:4px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center}
+.empty-state h3{font-family:'Josefin Sans',Arial,sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+.empty-state p{font-size:13px;line-height:1.65;font-weight:400}
+
+/* SPINNER */
+.spinner{border-radius:50%;animation:spin .7s linear infinite}
+.sp-lg{width:22px;height:22px;border:2px solid rgba(0,51,73,.12);border-top-color:var(--orange)}
+.sp-sm{width:13px;height:13px;border:2px solid rgba(247,247,238,.3);border-top-color:var(--white);flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-text{color:#c0392b;font-size:11px;text-align:center;padding:0 16px;line-height:1.5;letter-spacing:.02em}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--blue);color:var(--white);font-family:'Josefin Sans',Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:10px 18px;border-radius:var(--radius);border-left:3px solid var(--orange);opacity:0;pointer-events:none;transition:opacity .3s;z-index:999}
+.toast.show{opacity:1}
+
+@media(max-width:700px){
+  .prompt-grid,.variants-grid{grid-template-columns:1fr}
+  .field-full{grid-column:1}
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo-e">E</div>
+  <h1>Empire Homes — Landing Page Generator</h1>
+  <span class="pill">Internal Tool</span>
+</div>
+
+<div class="prompt-panel">
+  <div class="prompt-grid">
+    <div class="field-group">
+      <label for="goal">Campaign goal</label>
+      <input id="goal" type="text" placeholder="e.g. Promote Riverside development in Austin">
+    </div>
+    <div class="field-group">
+      <label for="audience">Target audience</label>
+      <input id="audience" type="text" placeholder="e.g. First-time buyers, ages 28–40">
+    </div>
+    <div class="field-group">
+      <label for="message">Key message</label>
+      <input id="message" type="text" placeholder="e.g. Affordable luxury close to downtown">
+    </div>
+    <div class="field-group">
+      <label for="devname">Development / product name</label>
+      <input id="devname" type="text" placeholder="e.g. Riverside Estates">
+    </div>
+    <div class="field-full">
+      <label for="special">Special requirements</label>
+      <textarea id="special" placeholder="e.g. Highlight pool, dog park, walkability. Include a contact form."></textarea>
+    </div>
+  </div>
+  <div class="generate-row">
+    <button class="btn-generate" id="genBtn" onclick="generateAll()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Generate 3 Mockups
+    </button>
+    <span id="statusMsg"></span>
+  </div>
+</div>
+
+<div class="variants-area" id="variantsArea">
+  <div class="empty-state">
+    <div class="empty-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003349" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    </div>
+    <h3>Your mockups will appear here</h3>
+    <p>Fill in the campaign details above and click "Generate 3 Mockups".<br>Three distinct layouts — all on-brand for Empire Homes.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast">HTML Copied</div>
+
+<script>
+const BRAND_SYSTEM = `You are an expert landing page designer for Empire Homes, a premium residential real estate developer. Generate a single complete self-contained HTML landing page mockup.
+
+EMPIRE HOMES BRAND RULES — follow exactly, no exceptions:
+
+COLOURS (use only these):
+- Bedtime Blue #003349 — primary, most used. Headings, navbars, CTA buttons, backgrounds.
+- Marmalade Orange #FF5C39 — accent. CTA highlights, key callouts, hover states.
+- Wall White #F7F7EE — base background colour for pages and sections.
+- Frosted Glass Blue #C6DCDA — secondary. Subtle section backgrounds, borders, tints.
+- Burgundy Brick #6F2C3F — secondary. Testimonial backgrounds, accent sections.
+- Sunrise Yellow #D9C756 — accent, use sparingly. Highlight moments only.
+Colour weighting: Bedtime Blue most used → Wall White → Frosted Glass Blue → Marmalade Orange → Burgundy Brick → Sunrise Yellow least used.
+
+TYPOGRAPHY:
+- Font: 'Josefin Sans' from Google Fonts (always import it). All weights: 300, 400, 600, 700.
+- Headings: Josefin Sans 700, uppercase, wide letter-spacing (0.08em+).
+- Body: Josefin Sans 300 or 400, normal case, comfortable line-height 1.7.
+- Labels/eyebrows: Josefin Sans 700, uppercase, very wide letter-spacing (0.15em).
+- No serif fonts. No Playfair Display. No Inter.
+
+LAYOUT & STYLE:
+- Clean geometric shapes. Angular accents (think diagonal cuts, not rounded blobs).
+- Bold use of Bedtime Blue as full-section backgrounds with white text.
+- Marmalade Orange used for one key CTA button and one highlight element per page.
+- Every page MUST include: (1) navbar with logo "Empire Homes", (2) hero section with bold uppercase headline + subhead + CTA button, (3) 3-feature benefits row, (4) testimonial or social proof section, (5) final CTA section, (6) footer.
+- CTA buttons: solid Bedtime Blue background, Wall White text, border-radius 3px, uppercase Josefin Sans, letter-spacing 0.1em. Primary CTA uses Marmalade Orange background instead.
+- No lorem ipsum. No placeholder image tags. Use CSS geometric shapes and colour blocks for visual interest.
+
+Output ONLY raw HTML starting with <!DOCTYPE html>. No markdown, no code fences, no explanation.`;
+
+const LAYOUTS = [
+  {
+    tag:'Variant A', tagClass:'tag-a', style:'Minimal & editorial',
+    instruction:'MINIMAL EDITORIAL layout. Large bold uppercase Josefin Sans headline on Wall White background. Heavy whitespace. Thin Frosted Glass Blue rule accents. Benefits as a clean horizontal strip with small uppercase labels. Testimonial as a full-width pull-quote on Bedtime Blue background with Wall White text. Restrained — let the typography and colour blocking do the work.'
+  },
+  {
+    tag:'Variant B', tagClass:'tag-b', style:'Bold & high impact',
+    instruction:'BOLD HIGH-IMPACT layout. Full-width Bedtime Blue hero with large Wall White uppercase headline and Marmalade Orange primary CTA button. Strong Bedtime Blue / Wall White / Frosted Glass Blue colour blocking between sections. Benefits as bold card tiles. Stats or value callout banner in Marmalade Orange. Energetic and confident.'
+  },
+  {
+    tag:'Variant C', tagClass:'tag-c', style:'Story-driven & warm',
+    instruction:'STORY-DRIVEN layout. Open with an emotional narrative hook paragraph before any CTA. Use a Burgundy Brick accent section for atmosphere. Benefits grouped by lifestyle moment with short paragraph stories. Sunrise Yellow used sparingly for one highlight. Testimonial on Frosted Glass Blue background with initials avatar in Bedtime Blue. Warm but still geometric and on-brand.'
+  }
+];
+
+let generatedHTML = ['','',''];
+let hasGenerated = false;
+
+async function callClaude(instruction) {
+  const goal     = document.getElementById('goal').value.trim();
+  const audience = document.getElementById('audience').value.trim();
+  const message  = document.getElementById('message').value.trim();
+  const devname  = document.getElementById('devname').value.trim();
+  const special  = document.getElementById('special').value.trim();
+
+  const brief = `Development: ${devname||'Empire Homes'}
+Goal: ${goal||'Brand awareness'}
+Audience: ${audience||'Home buyers'}
+Key message: ${message||'Quality homes built for real life'}
+Special requirements: ${special||'None'}`;
+
+  const resp = await fetch('http://localhost:3001', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:4000,
+      system: BRAND_SYSTEM,
+      messages:[{role:'user', content:`${brief}\n\nLAYOUT STYLE: ${instruction}\n\nGenerate the full HTML page now.`}]
+    })
+  });
+  if (!resp.ok) {
+    const e = await resp.json().catch(()=>({}));
+    throw new Error(e.error?.message || `HTTP ${resp.status}`);
+  }
+  const data = await resp.json();
+  return data.content.map(b=>b.text||'').join('').replace(/```html|```/g,'').trim();
+}
+
+function setStatus(msg, isErr) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.className = isErr ? 'err' : '';
+}
+
+function renderSkeletons() {
+  document.getElementById('variantsArea').innerHTML =
+    `<div class="variants-label">Choose a layout</div><div class="variants-grid">${
+      LAYOUTS.map((l,i)=>`
+      <div class="variant-card" id="card-${i}">
+        <div class="card-header">
+          <span class="variant-tag ${l.tagClass}">${l.tag}</span>
+          <span class="variant-style">${l.style}</span>
+        </div>
+        <div class="preview-box" id="ph-${i}">
+          <div class="spinner sp-lg"></div>
+          <span>Generating…</span>
+        </div>
+        <div class="card-footer disabled" id="footer-${i}">
+          <button class="btn-sel" onclick="selectVariant(${i})">Select this layout</button>
+          <button class="btn-cp" onclick="copyHTML(${i})">Copy HTML</button>
+        </div>
+      </div>`).join('')
+    }</div>`;
+}
+
+function injectVariant(i, html) {
+  const ph = document.getElementById(`ph-${i}`);
+  const footer = document.getElementById(`footer-${i}`);
+  if (!ph) return;
+  const blob = new Blob([html],{type:'text/html'});
+  const iframe = document.createElement('iframe');
+  iframe.className = 'preview';
+  iframe.src = URL.createObjectURL(blob);
+  iframe.sandbox = 'allow-scripts allow-same-origin';
+  ph.replaceWith(iframe);
+  footer.classList.remove('disabled');
+}
+
+function showError(i, msg) {
+  const ph = document.getElementById(`ph-${i}`);
+  if (!ph) return;
+  ph.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF5C39" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="error-text">${msg}</span>`;
+}
+
+async function generateAll() {
+  const goal   = document.getElementById('goal').value.trim();
+  const devname= document.getElementById('devname').value.trim();
+  if (!goal && !devname) { setStatus('Add a campaign goal or development name first.', true); return; }
+
+  hasGenerated = true;
+  generatedHTML = ['','',''];
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner sp-sm"></div> Generating…';
+  setStatus('Generating 3 variants in parallel…', false);
+  renderSkeletons();
+
+  const results = await Promise.allSettled(
+    LAYOUTS.map((layout, i) =>
+      callClaude(layout.instruction)
+        .then(html => { generatedHTML[i]=html; injectVariant(i,html); })
+        .catch(e => showError(i, e.message))
+    )
+  );
+
+  const ok = results.filter(r=>r.status==='fulfilled').length;
+  if (ok===3) setStatus('Done — pick your favourite below.', false);
+  else if (ok>0) setStatus(`${ok}/3 variants ready.`, false);
+  else setStatus('Generation failed. Is your proxy running? (node proxy.js)', true);
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Regenerate';
+}
+
+function selectVariant(index) {
+  document.querySelectorAll('.variant-card').forEach((c,i)=>{
+    c.classList.toggle('selected', i===index);
+    const b = c.querySelector('.btn-sel');
+    if (b){b.className=i===index?'btn-sel chosen':'btn-sel';b.textContent=i===index?'Selected ✓':'Select this layout';}
+  });
+}
+
+function copyHTML(index) {
+  if (!generatedHTML[index]) return;
+  navigator.clipboard.writeText(generatedHTML[index]).then(()=>{
+    const t=document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2000);
+  });
+}
+</script>
+</body>
+</html>
